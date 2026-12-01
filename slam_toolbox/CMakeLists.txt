@@ -38,15 +38,7 @@ find_package(lifecycle_msgs REQUIRED)
 find_package(bondcpp REQUIRED)
 find_package(bond REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
-find_package(rviz_common REQUIRED)
-find_package(rviz_default_plugins REQUIRED)
-find_package(rviz_ogre_vendor REQUIRED)
-find_package(rviz_rendering REQUIRED)
 find_package(interactive_markers REQUIRED)
-
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core Gui Widgets Test Concurrent)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core Gui Widgets Test Concurrent)
-
 find_package(rclcpp_components REQUIRED)
 
 #karto_sdk lib
@@ -73,19 +65,13 @@ set(dependencies
   bondcpp
   bond
   lifecycle_msgs
-  rviz_common
-  rviz_default_plugins
-  rviz_ogre_vendor
-  rviz_rendering
   interactive_markers
-  Qt${QT_VERSION_MAJOR}
   rclcpp_components
   nanoflann
 )
 
 set(libraries
     toolbox_common
-    SlamToolboxPlugin
     ceres_solver_plugin
     decentralized_multirobot_slam_toolbox
     async_slam_toolbox
@@ -95,22 +81,14 @@ set(libraries
     map_and_localization_slam_toolbox
 )
 
-find_package(PkgConfig REQUIRED)
 find_package(Eigen3 REQUIRED)
-find_package(CHOLMOD REQUIRED)
-find_package(CSparse REQUIRED)
-find_package(G2O REQUIRED)
-find_package(LAPACK REQUIRED)
-find_package(OpenMP REQUIRED)
 find_package(Ceres REQUIRED COMPONENTS SuiteSparse)
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
-add_definitions(-DQT_NO_KEYWORDS)
 find_package(Boost REQUIRED serialization filesystem thread)
 
 include_directories(include lib/karto_sdk/include
                             ${EIGEN3_INCLUDE_DIRS}
-                            ${CHOLMOD_INCLUDE_DIR}
                             ${Boost_INCLUDE_DIRS}
                             ${CERES_INCLUDES}
 )
@@ -138,49 +116,6 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   DEPENDENCIES builtin_interfaces geometry_msgs std_msgs nav_msgs visualization_msgs sensor_msgs
 )
 
-#### rviz Plugin
-qt_wrap_cpp(MOC_FILES rviz_plugin/slam_toolbox_rviz_plugin.hpp)
-add_library(SlamToolboxPlugin SHARED
-  rviz_plugin/slam_toolbox_rviz_plugin.cpp
-  ${MOC_FILES})
-target_link_libraries(SlamToolboxPlugin PUBLIC
-  ${bond_TARGETS}
-  ${builtin_interfaces_TARGETS}
-  ${lifecycle_msgs_TARGETS}
-  ${nav_msgs_TARGETS}
-  ${sensor_msgs_TARGETS}
-  ${std_msgs_TARGETS}
-  ${std_srvs_TARGETS}
-  ${visualization_msgs_TARGETS}
-  bondcpp::bondcpp
-  interactive_markers::interactive_markers
-  message_filters::message_filters
-  pluginlib::pluginlib
-  Qt${QT_VERSION_MAJOR}::Widgets
-  rclcpp::rclcpp
-  rclcpp_components::component
-  rclcpp_components::component_manager
-  rclcpp_lifecycle::rclcpp_lifecycle
-  rviz_common::rviz_common
-  rviz_default_plugins::rviz_default_plugins
-  rviz_rendering::rviz_rendering
-  sensor_msgs::sensor_msgs_library
-  tf2::tf2
-  tf2_geometry_msgs::tf2_geometry_msgs
-  tf2_ros::static_transform_broadcaster_node
-  tf2_ros::tf2_ros
-  tf2_sensor_msgs::tf2_sensor_msgs
-)
-target_include_directories(SlamToolboxPlugin PUBLIC
-  ${OGRE_INCLUDE_DIRS}
-)
-target_link_libraries(SlamToolboxPlugin PUBLIC ${QT_LIBRARIES} rviz_common::rviz_common)
-rosidl_get_typesupport_target(cpp_typesupport_target ${PROJECT_NAME} "rosidl_typesupport_cpp")
-target_link_libraries(SlamToolboxPlugin PUBLIC "${cpp_typesupport_target}")
-target_compile_definitions(SlamToolboxPlugin PUBLIC "PLUGINLIB__DISABLE_BOOST_FUNCTIONS")
-target_compile_definitions(SlamToolboxPlugin PRIVATE "RVIZ_DEFAULT_PLUGINS_BUILDING_LIBRARY")
-pluginlib_export_plugin_description_file(rviz_common rviz_plugins.xml)
-
 #### Ceres Plugin
 add_library(ceres_solver_plugin solvers/ceres_solver.cpp)
 target_link_libraries(ceres_solver_plugin PUBLIC
@@ -200,9 +135,6 @@ target_link_libraries(ceres_solver_plugin PUBLIC
   rclcpp_components::component
   rclcpp_components::component_manager
   rclcpp_lifecycle::rclcpp_lifecycle
-  rviz_common::rviz_common
-  rviz_default_plugins::rviz_default_plugins
-  rviz_rendering::rviz_rendering
   sensor_msgs::sensor_msgs_library
   tf2::tf2
   tf2_geometry_msgs::tf2_geometry_msgs
@@ -237,9 +169,6 @@ target_link_libraries(toolbox_common PUBLIC
   rclcpp_components::component
   rclcpp_components::component_manager
   rclcpp_lifecycle::rclcpp_lifecycle
-  rviz_common::rviz_common
-  rviz_default_plugins::rviz_default_plugins
-  rviz_rendering::rviz_rendering
   sensor_msgs::sensor_msgs_library
   tf2::tf2
   tf2_geometry_msgs::tf2_geometry_msgs
@@ -343,14 +272,6 @@ install(TARGETS decentralized_multirobot_slam_toolbox_node
   RUNTIME DESTINATION lib/${PROJECT_NAME}
 )
 
-install(TARGETS SlamToolboxPlugin
-  EXPORT SlamToolboxPlugin
-  ARCHIVE DESTINATION lib
-  LIBRARY DESTINATION lib
-  RUNTIME DESTINATION bin
-  INCLUDES DESTINATION include
-)
-
 install(DIRECTORY include/
   DESTINATION include
 )
@@ -364,7 +285,7 @@ install(DIRECTORY config
   DESTINATION share/${PROJECT_NAME}
 )
 
-install(FILES solver_plugins.xml rviz_plugins.xml
+install(FILES solver_plugins.xml
   DESTINATION share
 )
 
@@ -372,5 +293,4 @@ ament_export_include_directories(include)
 ament_export_libraries(${libraries} kartoSlamToolbox)
 ament_export_dependencies(${dependencies})
 ament_export_dependencies(${dependencies} rosidl_default_runtime)
-ament_export_targets(SlamToolboxPlugin HAS_LIBRARY_TARGET)
 ament_package()
