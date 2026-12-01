@@ -11,10 +11,10 @@
   <buildtool_depend>ament_cmake</buildtool_depend>
 
   <build_depend>boost</build_depend>
-  <build_depend>tbb</build_depend>
   <build_depend>libblas-dev</build_depend>
   <build_depend>liblapack-dev</build_depend>
   <build_depend>nanoflann_vendor</build_depend>
+  <build_depend>tbb</build_depend>
 
   <run_depend>boost</run_depend>
   <run_depend>tbb</run_depend>
