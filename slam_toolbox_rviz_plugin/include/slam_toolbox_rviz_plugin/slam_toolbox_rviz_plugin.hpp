@@ -16,8 +16,7 @@
 
 /* Author: Steven Macenski */
 
-#ifndef RVIZ_PLUGIN__SLAM_TOOLBOX_RVIZ_PLUGIN_H_
-#define RVIZ_PLUGIN__SLAM_TOOLBOX_RVIZ_PLUGIN_H_
+#pragma once
 
 #include <stdlib.h>
 #include <stdio.h>
@@ -44,7 +43,16 @@
 // ROS
 #include "rclcpp/rclcpp.hpp"
 #include "rviz_common/panel.hpp"
-#include "slam_toolbox/toolbox_msgs.hpp"
+#include "slam_toolbox/srv/add_submap.hpp"
+#include "slam_toolbox/srv/clear.hpp"
+#include "slam_toolbox/srv/clear_queue.hpp"
+#include "slam_toolbox/srv/deserialize_pose_graph.hpp"
+#include "slam_toolbox/srv/loop_closure.hpp"
+#include "slam_toolbox/srv/merge_maps.hpp"
+#include "slam_toolbox/srv/pause.hpp"
+#include "slam_toolbox/srv/save_map.hpp"
+#include "slam_toolbox/srv/serialize_pose_graph.hpp"
+#include "slam_toolbox/srv/toggle_interactive.hpp"
 #include "geometry_msgs/msg/pose_with_covariance_stamped.hpp"
 #include "tf2_ros/transform_listener.hpp"
 #include "tf2_ros/buffer.hpp"
@@ -175,5 +183,3 @@ protected:
 #pragma pop_macro("NO_ERROR")
 #undef SLAM_TOOLBOX_RESTORE_NO_ERROR_MACRO
 #endif
-
-#endif  // RVIZ_PLUGIN__SLAM_TOOLBOX_RVIZ_PLUGIN_H_

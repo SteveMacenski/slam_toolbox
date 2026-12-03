@@ -145,6 +145,11 @@ More information in the RVIZ Plugin section below.
 
 ### RVIZ Plugin
 
+The RViz panel lives in the separate `slam_toolbox_rviz_plugin` package, so that the core `slam_toolbox` package has no Qt / RViz dependencies and can be installed on headless robots. Install it on the machine where you run RViz (e.g. `apt install ros-<distro>-slam-toolbox-rviz-plugin`).
+
+
+*Migration note: The panel keeps its `slam_toolbox::SlamToolboxPlugin` class name, so `.rviz` configs before this package keep working. The default RViz config moved to `slam_toolbox_rviz_plugin/config/slam_toolbox_default.rviz`.*
+
 An rviz plugin is furnished to help with manual loop closures and online / offline mapping. By default interactive mode is off (allowing you to move nodes) as this takes quite a toll on rviz. When you want to move nodes, tick the interactive box, move what you want, and save changes to prompt a manual loop closure. Clear if you made a mistake. When done, exit interactive mode again. 
 
 There's also a tool to help you control online and offline data. You can at any time stop processing new scans or accepting new scans into the queue. This is desirable when you want to allow the package to catch up while the robot sits still (**This option is only meaningful in synchronous mode. In asynchronous mode the robot will never fall behind.**) or you want to stop processing new scans while you do a manual loop closure / manual "help". If there's more in the queue than you want, you may also clear it. 
@@ -358,7 +363,9 @@ rosdep install -q -y -r --from-paths src --ignore-src
 Or install via apt
 
 ```
-apt install ros-eloquent-slam-toolbox
+apt install ros-<distro>-slam-toolbox
+# optional, for the RViz panel
+apt install ros-<distro>-slam-toolbox-rviz-plugin
 ```
 
 Run your colcon build procedure of choice.
