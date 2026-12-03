@@ -48,7 +48,8 @@ LoopClosureAssistant::LoopClosureAssistant(
   node->set_parameter(rclcpp::Parameter("interactive_mode", false));
   node->get_parameter("enable_interactive_mode", enable_interactive_mode_);
 
-  tfB_ = std::make_unique<tf2_ros::TransformBroadcaster>(node);
+  tfB_ = std::make_unique<tf2_ros::TransformBroadcaster>(
+    tf2_ros::TransformBroadcaster::RequiredInterfaces(*node));
   solver_ = mapper_->getScanSolver();
 
   ssClear_manual_ = node->template create_service<slam_toolbox::srv::Clear>(
