@@ -223,7 +223,7 @@ protected:
   std::shared_ptr<karto::ScanSolver> solver_;
 
   // Connection to tell that server is still up
-  std::unique_ptr<bond::Bond> bond_{nullptr};
+  std::shared_ptr<bond::Bond> bond_{nullptr};
 };
 
 }  // namespace slam_toolbox
