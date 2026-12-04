@@ -131,12 +131,10 @@ CallbackReturn SlamToolbox::on_configure(const rclcpp_lifecycle::State &)
   tmp_val = this->get_parameter("tf_buffer_duration").as_double();
   tf_ = std::make_unique<tf2_ros::Buffer>(this->get_clock(),
       tf2::durationFromSec(tmp_val));
-  auto timer_interface = std::make_shared<tf2_ros::CreateTimerROS>(
-    get_node_base_interface(),
-    get_node_timers_interface());
+  auto timer_interface = std::make_shared<tf2_ros::CreateTimerROS>(*this);
   tf_->setCreateTimerInterface(timer_interface);
   tfL_ = std::make_unique<tf2_ros::TransformListener>(*tf_);
-  tfB_ = std::make_unique<tf2_ros::TransformBroadcaster>(shared_from_this());
+  tfB_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
   laser_assistant_ = std::make_unique<laser_utils::LaserAssistant>(
     shared_from_this(), tf_.get(), base_frame_);
   pose_helper_ = std::make_unique<pose_utils::GetPoseHelper>(
@@ -517,7 +515,7 @@ void SlamToolbox::setROSInterfaces()
   scan_filter_ =
     std::make_unique<tf2_ros::MessageFilter<sensor_msgs::msg::LaserScan>>(
     *scan_filter_sub_, *tf_, odom_frame_, scan_queue_size_,
-    get_node_logging_interface(), get_node_clock_interface(),
+    *this,
     tf2::durationFromSec(transform_timeout_.seconds()));
   scan_filter_->registerCallback(
     std::bind(&SlamToolbox::laserCallback, this, std::placeholders::_1));
