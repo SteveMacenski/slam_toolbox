@@ -1,4 +1,4 @@
-<library path="SlamToolboxPlugin">
+<library path="slam_toolbox_rviz_plugin">
   <class 
     name="slam_toolbox::SlamToolboxPlugin" 
     type="slam_toolbox::SlamToolboxPlugin" 

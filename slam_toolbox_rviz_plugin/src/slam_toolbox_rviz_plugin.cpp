@@ -17,7 +17,7 @@
 /* Author: Steven Macenski */
 
 // Header
-#include "rviz_plugin/slam_toolbox_rviz_plugin.hpp"
+#include "slam_toolbox_rviz_plugin/slam_toolbox_rviz_plugin.hpp"
 // ROS
 #include <tf2_ros/transform_listener.hpp>
 #include <tf2/convert.hpp>

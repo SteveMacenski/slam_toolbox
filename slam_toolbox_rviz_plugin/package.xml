@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>slam_toolbox_rviz_plugin</name>
+  <version>2.10.0</version>
+  <description>
+     RViz panel for interacting with slam_toolbox (pause, manual loop closure, map merging, serialization)
+  </description>
+  <maintainer email="stevenmacenski@gmail.com">Steve Macenski</maintainer>
+  <maintainer email="michel@ekumenlabs.com">Michel Hidalgo</maintainer>
+  <license>LGPL-2.1-only</license>
+  <author>Steve Macenski</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <build_depend>qt-base-dev</build_depend>
+
+  <depend>geometry_msgs</depend>
+  <depend>pluginlib</depend>
+  <depend>rclcpp</depend>
+  <depend>rviz_common</depend>
+  <depend>slam_toolbox</depend>
+  <depend>tf2</depend>
+  <depend>tf2_geometry_msgs</depend>
+  <depend>tf2_ros</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+    <rviz_common plugin="${prefix}/rviz_plugins.xml"/>
+  </export>
+</package>
