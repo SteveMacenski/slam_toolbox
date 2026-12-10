@@ -126,6 +126,7 @@ bool LocalizationSlamToolbox::serializePoseGraphCallback(
 {
   RCLCPP_ERROR(get_logger(), "LocalizationSlamToolbox: Cannot call serialize map "
     "in localization mode!");
+  resp->result = slam_toolbox::srv::SerializePoseGraph::Response::RESULT_FAILED_TO_WRITE_FILE;
   return false;
 }
 
@@ -139,6 +140,7 @@ bool LocalizationSlamToolbox::deserializePoseGraphCallback(
   if (req->match_type != procType::LOCALIZE_AT_POSE) {
     RCLCPP_ERROR(get_logger(), "Requested a non-localization deserialization "
       "in localization mode.");
+    resp->result = slam_toolbox::srv::DeserializePoseGraph::Response::RESULT_INVALID_PROCESSOR_TYPE;
     return false;
   }
   return SlamToolbox::deserializePoseGraphCallback(request_header, req, resp);
