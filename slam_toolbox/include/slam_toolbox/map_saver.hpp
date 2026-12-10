@@ -36,6 +36,9 @@ public:
   template<class NodeT>
   MapSaver(NodeT node, const std::string & map_name);
 
+  // true if name is empty (save in the current directory) or a safe file path
+  static bool isValidMapName(const std::string & name);
+
 protected:
   bool saveMapCallback(
     const std::shared_ptr<rmw_request_id_t> request_header,
