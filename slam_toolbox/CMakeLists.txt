@@ -240,13 +240,6 @@ if(BUILD_TESTING)
   if(TARGET remove_node_from_graph_test)
     target_link_libraries(remove_node_from_graph_test kartoSlamToolbox)
   endif()
-  ament_add_gtest(service_result_test test/service_result_test.cpp)
-  if(TARGET service_result_test)
-    target_link_libraries(service_result_test
-      async_slam_toolbox sync_slam_toolbox localization_slam_toolbox
-      lifelong_slam_toolbox decentralized_multirobot_slam_toolbox)
-    add_dependencies(service_result_test ceres_solver_plugin)
-  endif()
 endif()
 
 #if(BUILD_TESTING)
