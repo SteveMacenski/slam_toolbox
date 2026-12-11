@@ -43,6 +43,9 @@ protected:
     std::shared_ptr<slam_toolbox::srv::SaveMap::Response> response);
 
 private:
+  // true if name is empty (save in the current directory) or a safe file path
+  bool isValidMapName(const std::string & name) const;
+
   rclcpp::Logger logger_;
   std::string namespace_str_;
   rclcpp::Service<slam_toolbox::srv::SaveMap>::SharedPtr server_;

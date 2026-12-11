@@ -48,6 +48,25 @@ MapSaver::MapSaver(NodeT node, const std::string & map_name)
 }
 
 /*****************************************************************************/
+bool MapSaver::isValidMapName(const std::string & name) const
+/*****************************************************************************/
+{
+  // an empty name saves the map in the current directory
+  if (name.empty()) {
+    return true;
+  }
+
+  // a leading '-' would be parsed as an option by map_saver_cli
+  if (name.front() == '-') {
+    return false;
+  }
+
+  // check if name is formatted file path
+  static const std::regex allowed("^[A-Za-z0-9_./-]+$");
+  return std::regex_match(name, allowed);
+}
+
+/*****************************************************************************/
 bool MapSaver::saveMapCallback(
   const std::shared_ptr<rmw_request_id_t> request_header,
   const std::shared_ptr<slam_toolbox::srv::SaveMap::Request> req,
@@ -66,9 +85,7 @@ bool MapSaver::saveMapCallback(
   const std::string name = req->name.data;
 
 
-  // check if name is formmated file path
-  static const std::regex allowed("^[A-Za-z0-9_./-]+$");
-  if (!std::regex_match(name, allowed)) {
+  if (!isValidMapName(name)) {
     RCLCPP_ERROR(logger_, "Invalid map file path: %s", name.c_str());
     response->result = response->RESULT_UNDEFINED_FAILURE;
     return false;
