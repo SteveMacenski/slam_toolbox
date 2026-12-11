@@ -366,6 +366,7 @@ bool LifelongSlamToolbox::deserializePoseGraphCallback(
   if (req->match_type == procType::LOCALIZE_AT_POSE) {
     RCLCPP_ERROR(get_logger(), "Requested a localization deserialization "
       "in non-localization mode.");
+    resp->result = slam_toolbox::srv::DeserializePoseGraph::Response::RESULT_INVALID_PROCESSOR_TYPE;
     return false;
   }
 
