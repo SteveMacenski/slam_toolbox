@@ -48,7 +48,7 @@ MapSaver::MapSaver(NodeT node, const std::string & map_name)
 }
 
 /*****************************************************************************/
-bool MapSaver::isValidMapName(const std::string & name)
+bool MapSaver::isValidMapName(const std::string & name) const
 /*****************************************************************************/
 {
   // an empty name saves the map in the current directory
