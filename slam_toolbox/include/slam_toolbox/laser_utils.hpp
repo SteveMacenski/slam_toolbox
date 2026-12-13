@@ -88,7 +88,7 @@ public:
     std::optional<geometry_msgs::msg::TransformStamped> laser_pose = std::nullopt);
 
 private:
-  karto::LaserRangeFinder * makeLaser(const double & mountingYaw);
+  karto::LaserRangeFinder * makeLaser(const double & mountingYaw, bool inverted);
   bool isInverted(double & mountingYaw);
   geometry_msgs::msg::TransformStamped readLaserPose();
 

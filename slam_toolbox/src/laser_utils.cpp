@@ -72,6 +72,11 @@ void LaserMetadata::invertScan(sensor_msgs::msg::LaserScan & scan) const
 
   scan.ranges = temp.ranges;
   scan.intensities = temp.intensities;
+
+  // mirror the angles to match the reversed readings
+  const float angle_min = scan.angle_min;
+  scan.angle_min = -scan.angle_max;
+  scan.angle_max = -angle_min;
 }
 
 template<class NodeT>
@@ -100,12 +105,12 @@ LaserMetadata LaserAssistant::toLaserMetadata(
 
   double mountingYaw;
   bool inverted = isInverted(mountingYaw);
-  karto::LaserRangeFinder * laser = makeLaser(mountingYaw);
+  karto::LaserRangeFinder * laser = makeLaser(mountingYaw, inverted);
   LaserMetadata laserMeta(laser, inverted, mountingYaw);
   return laserMeta;
 }
 
-karto::LaserRangeFinder * LaserAssistant::makeLaser(const double & mountingYaw)
+karto::LaserRangeFinder * LaserAssistant::makeLaser(const double & mountingYaw, bool inverted)
 {
   std::string laser_name = scan_.header.frame_id;
   std::replace(laser_name.begin(), laser_name.end(), '/', ' ');
@@ -141,8 +146,16 @@ karto::LaserRangeFinder * LaserAssistant::makeLaser(const double & mountingYaw)
 
   laser->SetMinimumRange(min_laser_range);
   laser->SetMaximumRange(scan_.range_max);
-  laser->SetMinimumAngle(scan_.angle_min);
-  laser->SetMaximumAngle(scan_.angle_max);
+  // An upside-down laser sweeps clockwise in the base frame. Its readings are
+  // reversed (see scanToReadings), so the angles have to be mirrored as well,
+  // otherwise a scan that is not symmetric about 0 ends up rotated.
+  if (inverted) {
+    laser->SetMinimumAngle(-scan_.angle_max);
+    laser->SetMaximumAngle(-scan_.angle_min);
+  } else {
+    laser->SetMinimumAngle(scan_.angle_min);
+    laser->SetMaximumAngle(scan_.angle_max);
+  }
   laser->SetAngularResolution(scan_.angle_increment);
 
   bool is_360_lidar = false;
