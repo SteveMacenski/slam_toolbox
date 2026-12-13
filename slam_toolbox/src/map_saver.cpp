@@ -96,11 +96,15 @@ bool MapSaver::saveMapCallback(
     set_namespace = " -r __ns:=" + namespace_str_;
   }
 
+  // map_saver_cli listens on "map" unless told otherwise, so pass the topic
+  // slam_toolbox actually publishes on (the map_name parameter)
+  const std::string map_topic = " -t " + map_name_;
+
   if (name != "") {
     RCLCPP_INFO(
       logger_,
       "SlamToolbox: Saving map as %s.", name.c_str());
-    int rc = system(("ros2 run nav2_map_server map_saver_cli -f " + name  + " --ros-args -p map_subscribe_transient_local:=true" + set_namespace).c_str());
+    int rc = system(("ros2 run nav2_map_server map_saver_cli -f " + name + map_topic + " --ros-args -p map_subscribe_transient_local:=true" + set_namespace).c_str());
     if (rc == 0) {
       response->result = response->RESULT_SUCCESS;
     } else {
@@ -110,7 +114,7 @@ bool MapSaver::saveMapCallback(
     RCLCPP_INFO(
       logger_,
       "SlamToolbox: Saving map in current directory.");
-    int rc = system(("ros2 run nav2_map_server map_saver_cli --ros-args -p map_subscribe_transient_local:=true" + set_namespace).c_str());
+    int rc = system(("ros2 run nav2_map_server map_saver_cli" + map_topic + " --ros-args -p map_subscribe_transient_local:=true" + set_namespace).c_str());
     if (rc == 0) {
       response->result = response->RESULT_SUCCESS;
     } else {
