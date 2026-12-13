@@ -461,8 +461,7 @@ void SlamToolbox::setParams()
   }
   debug = this->get_parameter("debug_logging").as_bool();
   if (debug) {
-    rcutils_ret_t rtn = rcutils_logging_set_logger_level("logger_name",
-        RCUTILS_LOG_SEVERITY_DEBUG);
+    get_logger().set_level(rclcpp::Logger::Level::Debug);
   }
 
   smapper_->configure(shared_from_this());
