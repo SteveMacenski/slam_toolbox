@@ -2970,12 +2970,15 @@ void Mapper::AddScanToLocalizationBuffer(LocalizedRangeScan * pScan, Vertex <Loc
 
   if (m_LocalizationScanVertices.size() > getParamScanBufferSize()) {
     LocalizationScanVertex & oldLSV = m_LocalizationScanVertices.front();
-    RemoveNodeFromGraph(oldLSV.vertex);
+    // scans are only added to the graph when scan matching is enabled
+    if (oldLSV.vertex) {
+      RemoveNodeFromGraph(oldLSV.vertex);
 
-    // delete node and scans
-    // free hat!
-    // No need to delete from m_scans as those pointers will be freed memory
-    oldLSV.vertex->RemoveObject();
+      // delete node and scans
+      // free hat!
+      // No need to delete from m_scans as those pointers will be freed memory
+      oldLSV.vertex->RemoveObject();
+    }
     m_pMapperSensorManager->RemoveScan(oldLSV.scan);
     if (oldLSV.scan) {
       delete oldLSV.scan;
@@ -2991,8 +2994,10 @@ void Mapper::ClearLocalizationBuffer()
   while (!m_LocalizationScanVertices.empty())
   {
     LocalizationScanVertex& oldLSV = m_LocalizationScanVertices.front();
-    RemoveNodeFromGraph(oldLSV.vertex);
-    oldLSV.vertex->RemoveObject();
+    if (oldLSV.vertex) {
+      RemoveNodeFromGraph(oldLSV.vertex);
+      oldLSV.vertex->RemoveObject();
+    }
     m_pMapperSensorManager->RemoveScan(oldLSV.scan);
     if (oldLSV.scan)
     {

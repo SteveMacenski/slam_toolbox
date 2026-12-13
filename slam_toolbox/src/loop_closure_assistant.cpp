@@ -174,7 +174,8 @@ void LoopClosureAssistant::publishGraph()
 
   int first_localization_id = std::numeric_limits<int>::max();
   if (!localization_vertices.empty()) {
-    first_localization_id = localization_vertices.front().vertex->GetObject()->GetUniqueId();
+    // the vertex is null when scan matching is disabled, the scan is always set
+    first_localization_id = localization_vertices.front().scan->GetUniqueId();
   }
 
   visualization_msgs::msg::MarkerArray marray;
