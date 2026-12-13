@@ -1188,8 +1188,8 @@ bool SlamToolbox::mapCallback(
   std::shared_ptr<nav_msgs::srv::GetMap::Response> res)
 /*****************************************************************************/
 {
+  boost::mutex::scoped_lock lock(smapper_mutex_);
   if (map_.map.info.width && map_.map.info.height) {
-    boost::mutex::scoped_lock lock(smapper_mutex_);
     *res = map_;
     return true;
   } else {
