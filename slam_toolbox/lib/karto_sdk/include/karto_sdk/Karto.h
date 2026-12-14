@@ -6543,10 +6543,16 @@ public:
    */
   virtual void Clear()
   {
+    karto::SensorManager * pSensorManager = karto::SensorManager::GetInstance();
+    const SensorVector registered = pSensorManager->GetAllSensors();
     for (std::map<Name, Sensor *>::iterator iter = m_SensorNameLookup.begin();
       iter != m_SensorNameLookup.end(); ++iter)
     {
-      karto::SensorManager::GetInstance()->UnregisterSensor(iter->second);
+      // another dataset may have registered its own sensor under this name
+      // since (e.g. several submaps from one robot), leave that one alone
+      if (std::find(registered.begin(), registered.end(), iter->second) != registered.end()) {
+        pSensorManager->UnregisterSensor(iter->second);
+      }
     }
 
     forEach(ObjectVector, &m_Lasers)
