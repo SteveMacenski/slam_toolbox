@@ -96,9 +96,10 @@ bool MapSaver::saveMapCallback(
     set_namespace = " -r __ns:=" + namespace_str_;
   }
 
-  // map_saver_cli listens on "map" unless told otherwise, so pass the topic
-  // slam_toolbox actually publishes on (the map_name parameter)
-  const std::string map_topic = " -t " + map_name_;
+  // map_saver_cli listens on "map" unless told otherwise. Pass the topic as
+  // resolved by this node (namespace and remappings applied), since remappings
+  // given to slam_toolbox do not reach the map_saver_cli process
+  const std::string map_topic = " -t " + std::string(sub_->get_topic_name());
 
   if (name != "") {
     RCLCPP_INFO(
