@@ -71,6 +71,21 @@ inline bool read(
   try {
     mapper.LoadFromFile(filename + std::string(".posegraph"));
     dataset.LoadFromFile(filename + std::string(".data"));
+
+    // The pose graph and the dataset are separate archives, so loading them
+    // creates two copies of every scan. As when mapping live, the dataset
+    // has to own the scans the mapper uses: nothing frees the mapper's copies.
+    const karto::DataMap & data = dataset.GetData();
+    for (karto::LocalizedRangeScan * scan : mapper.GetAllProcessedScans()) {
+      auto it = data.find(scan->GetUniqueId());
+      if (it != data.end()) {
+        if (it->second == scan) {
+          continue;
+        }
+        dataset.RemoveData(scan);
+      }
+      dataset.Add(scan);
+    }
     return true;
   } catch (boost::archive::archive_exception e) {
     RCLCPP_ERROR(node->get_logger(),
