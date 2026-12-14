@@ -90,7 +90,9 @@ bool MergeMapsKinematic::addSubmapCallback(
   // we know the position because we put it there before any scans
   LaserRangeFinder * laser = dynamic_cast<LaserRangeFinder *>(
     dataset->GetLasers()[0]);
-  dataset->Add(laser, true);
+  // the dataset already holds the laser, adding it again would make the
+  // dataset delete it twice, so only register it
+  SensorManager::GetInstance()->RegisterSensor(laser, true);
   dataset_vec_.push_back(std::move(dataset));
 
   if (lasers_.find(laser->GetName().GetName()) == lasers_.end()) {
