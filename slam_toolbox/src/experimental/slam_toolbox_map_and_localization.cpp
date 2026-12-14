@@ -161,6 +161,10 @@ void MapAndLocalizationSlamToolbox::laserCallback(
   sensor_msgs::msg::LaserScan::ConstSharedPtr scan)
 /*****************************************************************************/
 {
+  if (isPaused(NEW_MEASUREMENTS)) {
+    return;
+  }
+
   // store scan header
   {
     boost::mutex::scoped_lock lock(map_to_odom_mutex_);
