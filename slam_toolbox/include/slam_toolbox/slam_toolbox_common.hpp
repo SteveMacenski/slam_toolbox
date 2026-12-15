@@ -227,6 +227,9 @@ protected:
 
   // Connection to tell that server is still up
   std::shared_ptr<bond::Bond> bond_{nullptr};
+
+private:
+  bool buildMapLocked(nav_msgs::msg::OccupancyGrid & grid);
 };
 
 }  // namespace slam_toolbox

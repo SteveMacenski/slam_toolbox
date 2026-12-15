@@ -25,6 +25,27 @@ public:
     return shouldProcessScan(message, karto::Pose2(x, 0.0, heading));
   }
 
+  using SlamToolbox::mapCallback;
+
+  void addRangeScan(double x)
+  {
+    boost::mutex::scoped_lock lock(smapper_mutex_);
+    auto * mapper = smapper_->getMapper();
+    if (dataset_->GetLasers().empty()) {
+      mapper->setParamUseScanMatching(false);
+      dataset_->Add(karto::LaserRangeFinder::CreateLaserRangeFinder(
+          karto::LaserRangeFinder_Custom, karto::Name("test_laser")));
+    }
+    auto * laser = static_cast<karto::LaserRangeFinder *>(dataset_->GetLasers().front());
+    auto scan = std::make_unique<karto::LocalizedRangeScan>(
+      laser->GetName(), std::vector<kt_double>(laser->GetNumberOfRangeReadings(), 3.0));
+    scan->SetOdometricPose(karto::Pose2(x, 0.0, 0.0));
+    scan->SetCorrectedPose(scan->GetOdometricPose());
+    scan->SetTime(x);
+    ASSERT_TRUE(mapper->Process(scan.get(), nullptr));
+    dataset_->Add(scan.release());
+  }
+
   double minimumDistance()
   {
     return smapper_->getMapper()->getParamMinimumTravelDistance();
@@ -50,6 +71,9 @@ protected:
   void TearDown() override
   {
     for (auto & node : nodes_) {
+      if (node->get_current_state().id() == lifecycle_msgs::msg::State::PRIMARY_STATE_ACTIVE) {
+        node->deactivate();
+      }
       if (node->get_current_state().id() == lifecycle_msgs::msg::State::PRIMARY_STATE_INACTIVE) {
         node->cleanup();
       }
@@ -180,6 +204,31 @@ TEST_F(ScanFilterTest, ReconfigurationRestartsStartupFiltering)
     EXPECT_FALSE(node->scan(seconds, 2.0));
   }
   EXPECT_TRUE(node->scan(14, 2.0));
+}
+
+TEST_F(ScanFilterTest, GetMapTracksScansWithoutSubscribers)
+{
+  auto node = makeNode();
+  node->declare_parameter("map_update_interval", 0.05);
+  ASSERT_EQ(node->activate().id(), lifecycle_msgs::msg::State::PRIMARY_STATE_ACTIVE);
+  ASSERT_EQ(node->count_subscribers("map"), 0u);
+
+  using Response = nav_msgs::srv::GetMap::Response;
+  EXPECT_FALSE(node->mapCallback(nullptr, nullptr, std::make_shared<Response>()));
+
+  ASSERT_NO_FATAL_FAILURE(node->addRangeScan(0.0));
+  auto first = std::make_shared<Response>();
+  ASSERT_TRUE(node->mapCallback(nullptr, nullptr, first));
+  ASSERT_FALSE(first->map.data.empty());
+  EXPECT_EQ(first->map.header.frame_id, "map");
+  EXPECT_FLOAT_EQ(first->map.info.resolution, 0.05f);
+  EXPECT_DOUBLE_EQ(first->map.info.origin.orientation.w, 1.0);
+
+  ASSERT_NO_FATAL_FAILURE(node->addRangeScan(1.0));
+  auto next = std::make_shared<Response>();
+  ASSERT_TRUE(node->mapCallback(nullptr, nullptr, next));
+  EXPECT_GT(next->map.info.width, first->map.info.width);
+  EXPECT_EQ(next->map.data.size(), next->map.info.width * next->map.info.height);
 }
 
 }  // namespace slam_toolbox

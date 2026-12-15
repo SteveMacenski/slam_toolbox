@@ -560,17 +560,6 @@ void SlamToolbox::publishTransformLoop(
 void SlamToolbox::publishVisualizations()
 /*****************************************************************************/
 {
-  nav_msgs::msg::OccupancyGrid & og = map_.map;
-  og.info.resolution = resolution_;
-  og.info.origin.position.x = 0.0;
-  og.info.origin.position.y = 0.0;
-  og.info.origin.position.z = 0.0;
-  og.info.origin.orientation.x = 0.0;
-  og.info.origin.orientation.y = 0.0;
-  og.info.origin.orientation.z = 0.0;
-  og.info.origin.orientation.w = 1.0;
-  og.header.frame_id = map_frame_;
-
   double map_update_interval = 10.0;
   if (!this->has_parameter("map_update_interval")) {
     this->declare_parameter("map_update_interval", map_update_interval);
@@ -700,6 +689,24 @@ LaserRangeFinder * SlamToolbox::getLaser(
 }
 
 /*****************************************************************************/
+bool SlamToolbox::buildMapLocked(nav_msgs::msg::OccupancyGrid & grid)
+/*****************************************************************************/
+{
+  std::unique_ptr<OccupancyGrid> occ_grid(smapper_->getOccupancyGrid(resolution_));
+  if (!occ_grid) {
+    return false;
+  }
+
+  vis_utils::toNavMap(occ_grid.get(), grid);
+  grid.info.resolution = resolution_;
+  grid.info.origin.orientation.w = 1.0;
+  grid.header.frame_id = map_frame_;
+  boost::mutex::scoped_lock scan_header_lock(map_to_odom_mutex_);
+  grid.header.stamp = scan_header.stamp;
+  return true;
+}
+
+/*****************************************************************************/
 bool SlamToolbox::updateMap()
 /*****************************************************************************/
 {
@@ -707,25 +714,14 @@ bool SlamToolbox::updateMap()
     return true;
   }
   boost::mutex::scoped_lock lock(smapper_mutex_);
-  OccupancyGrid * occ_grid = smapper_->getOccupancyGrid(resolution_);
-  if (!occ_grid) {
+  if (!buildMapLocked(map_.map)) {
     return false;
   }
 
-  vis_utils::toNavMap(occ_grid, map_.map);
-
-  // publish map as current
-  {
-    boost::mutex::scoped_lock scan_header_lock(map_to_odom_mutex_);
-    map_.map.header.stamp = scan_header.stamp;
-  }
   sst_->publish(
     std::move(std::make_unique<nav_msgs::msg::OccupancyGrid>(map_.map)));
   sstm_->publish(
     std::move(std::make_unique<nav_msgs::msg::MapMetaData>(map_.map.info)));
-
-  delete occ_grid;
-  occ_grid = nullptr;
   return true;
 }
 
@@ -1189,12 +1185,7 @@ bool SlamToolbox::mapCallback(
 /*****************************************************************************/
 {
   boost::mutex::scoped_lock lock(smapper_mutex_);
-  if (map_.map.info.width && map_.map.info.height) {
-    *res = map_;
-    return true;
-  } else {
-    return false;
-  }
+  return buildMapLocked(res->map);
 }
 
 /*****************************************************************************/
