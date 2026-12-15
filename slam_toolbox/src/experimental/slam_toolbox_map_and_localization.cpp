@@ -161,10 +161,6 @@ void MapAndLocalizationSlamToolbox::laserCallback(
   sensor_msgs::msg::LaserScan::ConstSharedPtr scan)
 /*****************************************************************************/
 {
-  if (isPaused(NEW_MEASUREMENTS)) {
-    return;
-  }
-
   // store scan header
   {
     boost::mutex::scoped_lock lock(map_to_odom_mutex_);
@@ -183,6 +179,10 @@ void MapAndLocalizationSlamToolbox::laserCallback(
   if (!laser) {
     RCLCPP_WARN(get_logger(), "Failed to create laser device for"
       " %s; discarding scan", scan->header.frame_id.c_str());
+    return;
+  }
+
+  if (isPaused(NEW_MEASUREMENTS)) {
     return;
   }
 
