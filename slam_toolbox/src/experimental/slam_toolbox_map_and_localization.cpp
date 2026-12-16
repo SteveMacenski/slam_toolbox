@@ -182,6 +182,10 @@ void MapAndLocalizationSlamToolbox::laserCallback(
     return;
   }
 
+  if (isPaused(NEW_MEASUREMENTS)) {
+    return;
+  }
+
   addScan(laser, scan, pose);
 }
 
