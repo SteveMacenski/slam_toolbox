@@ -216,6 +216,15 @@ public:
     } else {
       std::cout << "Remove Scan: Failed to find scan in m_Scans" << std::endl;
     }
+
+    // the caller may free a removed scan, so do not keep it in the running
+    // buffer or as the last scan either
+    m_RunningScans.erase(
+      std::remove(m_RunningScans.begin(), m_RunningScans.end(), pScan),
+      m_RunningScans.end());
+    if (m_pLastScan == pScan) {
+      m_pLastScan = m_RunningScans.empty() ? NULL : m_RunningScans.back();
+    }
   }
 
   /**
