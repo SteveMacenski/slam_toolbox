@@ -233,7 +233,11 @@ ScanHolder::~ScanHolder()
 
 sensor_msgs::msg::LaserScan ScanHolder::getCorrectedScan(const int & id)
 {
-  sensor_msgs::msg::LaserScan scan = current_scans_->at(id);
+  sensor_msgs::msg::LaserScan scan;
+  {
+    boost::mutex::scoped_lock lock(scans_mutex_);
+    scan = current_scans_->at(id);
+  }
   const laser_utils::LaserMetadata & laser = lasers_[scan.header.frame_id];
   if (laser.isInverted()) {
     laser.invertScan(scan);
@@ -248,6 +252,7 @@ double ScanHolder::getMountingYaw(const std::string & frame_id)
 
 void ScanHolder::addScan(const sensor_msgs::msg::LaserScan scan)
 {
+  boost::mutex::scoped_lock lock(scans_mutex_);
   current_scans_->push_back(scan);
 }
 
