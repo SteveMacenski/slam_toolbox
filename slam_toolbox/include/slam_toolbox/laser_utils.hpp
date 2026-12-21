@@ -24,6 +24,8 @@
 #include <map>
 #include <vector>
 
+#include <boost/thread/mutex.hpp>
+
 #include "rclcpp/rclcpp.hpp"
 #include "rclcpp_lifecycle/lifecycle_node.hpp"
 #include "slam_toolbox/toolbox_types.hpp"
@@ -112,6 +114,7 @@ public:
 
 private:
   std::unique_ptr<std::vector<sensor_msgs::msg::LaserScan>> current_scans_;
+  boost::mutex scans_mutex_;
   std::map<std::string, laser_utils::LaserMetadata> & lasers_;
 };
 
