@@ -114,7 +114,6 @@ public:
 
 private:
   std::unique_ptr<std::vector<sensor_msgs::msg::LaserScan>> current_scans_;
-  // addScan can run on the TF listener's thread while getCorrectedScan runs on the executor
   boost::mutex scans_mutex_;
   std::map<std::string, laser_utils::LaserMetadata> & lasers_;
 };

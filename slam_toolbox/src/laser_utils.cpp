@@ -233,11 +233,8 @@ ScanHolder::~ScanHolder()
 
 sensor_msgs::msg::LaserScan ScanHolder::getCorrectedScan(const int & id)
 {
-  sensor_msgs::msg::LaserScan scan;
-  {
-    boost::mutex::scoped_lock lock(scans_mutex_);
-    scan = current_scans_->at(id);
-  }
+  boost::mutex::scoped_lock lock(scans_mutex_);
+  sensor_msgs::msg::LaserScan scan = current_scans_->at(id);
   const laser_utils::LaserMetadata & laser = lasers_[scan.header.frame_id];
   if (laser.isInverted()) {
     laser.invertScan(scan);
