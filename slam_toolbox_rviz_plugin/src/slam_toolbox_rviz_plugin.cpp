@@ -252,6 +252,7 @@ SlamToolboxPlugin::SlamToolboxPlugin(QWidget * parent)
 SlamToolboxPlugin::~SlamToolboxPlugin()
 /*****************************************************************************/
 {
+  _stop_thread = true;
   _thread->join();
   _thread.reset();
 }
@@ -582,7 +583,7 @@ void SlamToolboxPlugin::updateCheckStateIfExternalChange()
     std::make_shared<rclcpp::SyncParametersClient>(node, "slam_toolbox");
   auto log_trigger = true;
 
-  while (rclcpp::ok()) {
+  while (rclcpp::ok() && !_stop_thread) {
     auto parameters = parameters_client->get_parameters(
       {"paused_new_measurements", "interactive_mode", "map_frame"}, std::chrono::seconds(1));
     if (parameters.empty()) {
