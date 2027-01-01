@@ -37,6 +37,7 @@
 #define SLAM_TOOLBOX_RESTORE_NO_ERROR_MACRO
 #endif
 // STL
+#include <atomic>
 #include <thread>
 #include <chrono>
 #include <memory>
@@ -166,6 +167,7 @@ protected:
   rclcpp::Client<slam_toolbox::srv::DeserializePoseGraph>::SharedPtr _load_map;
 
   std::unique_ptr<std::thread> _thread;
+  std::atomic<bool> _stop_thread{false};
   std::shared_ptr<tf2_ros::Buffer> tf_buffer_;
   std::shared_ptr<tf2_ros::TransformListener> tf_listener_;
   std::string map_frame_;
