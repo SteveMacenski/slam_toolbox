@@ -170,7 +170,7 @@ public:
    * Sets running scan buffer maximum distance
    * @param rScanBufferMaxDistance
    */
-  void SetRunningScanBufferMaximumDistance(const kt_int32u & rScanBufferMaxDistance)
+  void SetRunningScanBufferMaximumDistance(kt_double rScanBufferMaxDistance)
   {
     m_RunningBufferMaximumDistance = rScanBufferMaxDistance;
   }
@@ -385,7 +385,7 @@ inline LocalizedRangeScanMap & MapperSensorManager::GetScans(const Name & rSenso
  * @param rSensorName
  * @return running scans of device
  */
-inline LocalizedRangeScanVector & MapperSensorManager::GetRunningScans(const Name & rSensorName)
+LocalizedRangeScanVector & MapperSensorManager::GetRunningScans(const Name & rSensorName)
 {
   return GetScanManager(rSensorName)->GetRunningScans();
 }
