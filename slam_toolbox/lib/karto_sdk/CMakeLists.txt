@@ -39,7 +39,7 @@ target_link_libraries(kartoSlamToolbox PUBLIC
   rclcpp::rclcpp
   rclcpp_lifecycle::rclcpp_lifecycle
 )
-target_link_libraries(kartoSlamToolbox PUBLIC ${Boost_LIBRARIES} TBB::tbb nanoflann::nanoflann)
+target_link_libraries(kartoSlamToolbox PUBLIC ${Boost_LIBRARIES} Eigen3::Eigen TBB::tbb nanoflann::nanoflann)
 
 install(DIRECTORY include/
 	DESTINATION include/
