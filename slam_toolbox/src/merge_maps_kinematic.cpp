@@ -142,9 +142,8 @@ bool MergeMapsKinematic::addSubmapCallback(
   msg.header.stamp = this->now();
   tfB_->sendTransform(msg);
 
-  submap_marker_transform_[num_submaps_] =
-    tf2::Transform(tf2::Quaternion(0., 0., 0., 1.0),
-      tf2::Vector3(0, 0, 0));  // no initial correction -- identity mat
+  // the marker starts at the center of the submap, corrections are relative to it
+  submap_marker_transform_[num_submaps_] = transform;
   prev_submap_marker_transform_ = submap_marker_transform_;
   submap_locations_[num_submaps_] =
     Eigen::Vector3d(transform.getOrigin().getX(),
